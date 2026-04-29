@@ -1,0 +1,22 @@
+# VS Code project settings
+.vscode/
+
+# macOS
+.DS_Store
+
+# C/C++ build outputs
+*.o
+*.out
+*.exe
+*.elf
+*.bin
+*.hex
+*.dSYM/
+*.dSYM
+
+# Local compiled binaries with no extension
+int_classification_count
+led_controller_sim
+simple_temp_log
+sum_one_to_n
+test
