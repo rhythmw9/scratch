@@ -11,22 +11,23 @@ num_WARNING = 0
 num_ERROR = 0
 time_start = " "
 time_end = " "
-line_index = 0
 
 with open(file_path, "r") as file:
-    lines = file.readlines()
+    lines = file.readlines() # read all lines of the file into a list
 
-    num_lines = len(lines)
+    # strip blank lines
+    lines[:] = [line.strip() for line in lines if line.strip()]
+
+    # get start time
+    line1_parsed = lines[0].split(" ", 3)
+    time_start = line1_parsed[1]
+
+    # get end time
+    line1_parsed = lines[-1].split(" ", 3)
+    time_end = line1_parsed[1]
 
     for line in lines:
-        stripped_line = line.strip()
-        parsed_line = stripped_line.split(" ", 3)
-
-        if line_index == 0:
-            time_start = parsed_line[1]
-
-        if line_index == num_lines - 1:
-            time_end = parsed_line[1]
+        parsed_line = line.split(" ", 3)
 
         if parsed_line[2] == "INFO":
             num_INFO += 1
@@ -34,8 +35,6 @@ with open(file_path, "r") as file:
             num_WARNING += 1
         elif parsed_line[2] == "ERROR":
             num_ERROR += 1
-
-        line_index += 1
 
 
 print(f"Filename: {file_path}")
