@@ -51,6 +51,8 @@ int main(){
 
     SystemState sys_state;
     sys_init(&sys_state, false, 0, 0, false, false);
+    
+    
 
     int running = 1;
     char command[BUF_SIZE];

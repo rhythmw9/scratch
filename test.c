@@ -1,20 +1,23 @@
-#include <stdio.h>
-#include <stdlib.h>
 #include <stdbool.h>
+#include <stdio.h>
 
 typedef struct{
-    char* task_name;
+    char task_name[2];
     bool is_done;
 } Task;
 
 int main(void){
 
-    Task* task = malloc(sizeof(Task));
+    Task t;
 
-    //printf("Size of Task value: \n");
-    printf("Size of Task type: %lu\n", sizeof(task));
-    printf("Size of Task pointer: %lu\n", sizeof(Task*));
-    printf("Size of Task : %lu\n", sizeof(Task));
+    t.task_name[0] = 'a';
+    t.task_name[1] = 'b';
+    t.is_done = 1;
 
-    return EXIT_SUCCESS;
+    printf("%c\t%c\t%d\n", t.task_name[0], t.task_name[1], t.is_done);
+
+    printf("%lu\n", sizeof(Task));
+    printf("%lu\n",sizeof(Task*)); 
+
+    return 0;
 }
