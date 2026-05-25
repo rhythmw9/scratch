@@ -1,56 +1,83 @@
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
-// structure of a node in the list
-typedef struct Node {
-    unsigned int id;
-    char data[64];
-    struct Node* next; // next pointer to connect the nodes
+typedef struct Node{
+    int id;
+    char buffer[BUFSIZ];
+    struct Node* next;
 } Node;
 
-void traverse_and_print(Node* head){
-    Node* curr = head;
-    Node* nxt = curr->next;
+ Node* create_node(int node_id, char* node_buffer){
 
-    while(curr != NULL){
-        printf("ID: %d\n", curr->id);
-        printf("Data: %s\n", curr->data);
-        curr = nxt;
-        nxt = nxt->next;
+    // allocate memory for the node
+    Node* new_node = malloc(sizeof(Node));
+
+    // malloc error check
+    if(new_node == NULL){
+        fprintf(stderr, "Memory allocation failed\n");
+        exit(1);
+    }
+
+    // populate the members
+    new_node->id = node_id;
+    strcpy(new_node->buffer, node_buffer);
+
+    return new_node;
+ }
+
+
+void traverse_and_print(Node* head_ptr){
+    
+    while(head_ptr != NULL){
+        printf("ID: %d\n", head_ptr->id);
+        printf("Data: %s\n", head_ptr->buffer);
+
+        head_ptr = head_ptr->next;
+    }
+} 
+
+
+void free_list(Node * head_ptr){
+
+    Node* temp = head_ptr;
+    Node* next;
+
+    while(temp != NULL){
+        next = temp->next;
+        free(temp);
+        temp = next;
     }
 }
 
+
 int main(void){
-    
-    puts("Basic linked list example");
+    printf("Linked List Practice\n\n");
 
-    // data strings
-    char* n1_str = "Node 1";
-    char* n2_str = "Node 2";
-    char* n3_str = "Node 3";
+    // data
+    int id_0 = 0;
+    char buf_0[] = "string_0";
 
-    // create 3 nodes
-    Node n1;
-    Node n2;
-    Node n3;
+    int id_1 = 1;
+    char buf_1[] = "string_1";
 
-    // head ptr
-    Node* head = n1.next;
+    int id_2 = 2;
+    char buf_2[] = "string_2";
 
-    // populate the data and connect them n1->n2->n3
-    n1.id = 0;
-    strcpy(n1.data, n1_str);
-    n1.next = &n2;
+    // cretae 3 nodes
+    Node* n0 = create_node(id_0, buf_0);
+    Node* n1 = create_node(id_1, buf_1);
+    Node* n2 = create_node(id_2, buf_2);
 
-    n2.id = 1;
-    strcpy(n2.data, n2_str);
-    n2.next = &n3;
-
-    n3.id = 2;
-    strcpy(n3.data, n3_str);
-    n3.next = NULL;
+    // create the linked list
+    Node* head = n0;
+    n0->next = n1;
+    n1->next = n2;
+    n2->next = NULL;
 
     traverse_and_print(head);
+
+    free_list(head);
+
     return 0;
 }
