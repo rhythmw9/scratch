@@ -1,5 +1,8 @@
 # .gitignore
 
+#binaries
+test
+
 # C/C++
 *.o
 *.out
@@ -49,6 +52,7 @@ Icon
 .Trashes
 .VolumeIcon.icns
 .com.apple.timemachine.donotpresent
+*.dSYM/
 
 # Windows
 Thumbs.db
