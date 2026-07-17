@@ -1,33 +1,15 @@
 #include <iostream>
 #include <limits>
 
-class Temperature{
-    public:
-        float celsius_to_fahrenheit(float temp_C){
-            return temp_C * (static_cast<float>(9) / 5) + 32;
-        }
+float celsius_to_fahrenheit(float temp_C){
+    return temp_C * (9.0f / 5.0f) + 32.0f;
+}
 
-        float fahrenheit_to_celsius(float temp_F){
-            return (temp_F - 32) * static_cast<float>(5) / 9;
-        }
-};
-
-int user_input_integer_type_check(int user_input){
-    if(!(std::cin >> user_input)){
-        std::cout << "Error: Menu option must be an integer\n";
-
-        std::cin.clear(); // clear the error flag
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // clear the input buffer
-
-        return 1; // error code
-    }
-
-    return 0; // non error code
+float fahrenheit_to_celsius(float temp_F){
+    return (temp_F - 32.0f) * 5.0f / 9.0f;
 }
 
 int main(void){
-
-    Temperature temp;
 
     int running = 1;
 
@@ -41,7 +23,12 @@ int main(void){
         int menu_option;
 
         // type check
-        if(user_input_integer_type_check(menu_option)){
+        if(!(std::cin >> menu_option)){
+            std::cout << "Error: Menu option must be an integer\n";
+
+            std::cin.clear(); // clear the error flag
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // clear the input buffer
+
             continue;
         }
 
@@ -60,35 +47,43 @@ int main(void){
         switch(menu_option){
             case 1:
                 std::cout << "Enter a temperature in celsius to be converted into farhrenheit: ";
-                std::cin >> temp_C;
+                
 
                 //type check
-                if(user_input_integer_type_check(temp_C)){
+                if(!(std::cin >> temp_C)){
+                    std::cout << "Error: Value must be a number\n";
+
+                    std::cin.clear(); // clear the error flag
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // clear the input buffer
+
                     continue;
                 }
 
-                CtoF_result = temp.celsius_to_fahrenheit(temp_C);
+                CtoF_result = celsius_to_fahrenheit(temp_C);
 
-                std::cout << "\n" << temp_C << "degrees celsius is " << CtoF_result << "degrees fahrenheit\n";
+                std::cout << "\n" << temp_C << " degrees celsius is " << CtoF_result << " degrees fahrenheit\n";
 
                 break;
             case 2:
-                std::cout << "Enter a temperature in celsius to be converted into farhrenheit: ";
-                std::cin >> temp_F;
+                std::cout << "Enter a temperature in fahrenheit to be converted into celsius: ";
 
                 //type check
-                if(user_input_integer_type_check(temp_F)){
+                if(!(std::cin >> temp_F)){
+                    std::cout << "Error: Value must be a number\n";
+
+                    std::cin.clear(); // clear the error flag
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // clear the input buffer
+
                     continue;
                 }
 
-                FtoC_result = temp.fahrenheit_to_celsius(temp_F);
+                FtoC_result = fahrenheit_to_celsius(temp_F);
 
-                std::cout << "\n" << temp_F << "degrees fahrenheit is " << FtoC_result << "degrees celsius\n";
+                std::cout << "\n" << temp_F << " degrees fahrenheit is " << FtoC_result << " degrees celsius\n";
                 break;
             case 3:
                 running = 0;
                 std::cout << "Quitting program...\n";
-                continue;
                 break;
         }
     }
