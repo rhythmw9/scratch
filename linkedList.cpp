@@ -18,6 +18,8 @@ Node* createNode(uint32_t id, char* data)
     newNode->data_ = data;
     newNode->next_ = nullptr;
 
+    std::cout << "Node created\n";
+
     return newNode;
 }
 
@@ -47,8 +49,9 @@ void traverse(Node* head)
     std::cout << "Traverse complete\n";
 }
 
-Node* addNodeToTopOfList(Node* head, Node* node)
+void addNodeToTopOfList(Node*& head, uint32_t id, char* data)
 {
+    Node* node = createNode(id, data);
     /* 
         Base cases first:
             - list is empty
@@ -59,13 +62,40 @@ Node* addNodeToTopOfList(Node* head, Node* node)
     if(head == nullptr)
     {
         node->next_ = nullptr;
-        return head;
     } else // list is not empty, 
     {
         node->next_ = head;
-        head = node;
-        return head;
     }
+
+    head = node; 
+
+    std::cout << "Node added\n";
+}
+
+void deleteList(Node* head)
+{
+    if(head == nullptr)
+    {
+        std::cout << "List is empty, nothing to delete\n";
+        return;
+    } else
+    {
+        Node* current = head;
+        Node* next = head->next_;
+
+        while(current != nullptr)
+        {
+            delete current;
+
+            current = next;
+            if(next != nullptr)
+            {
+                next = next->next_;
+            }          
+        }
+    }
+
+    std::cout << "List deleted\n";
 }
 
 int main()
@@ -87,6 +117,10 @@ int main()
     char* data4 = dataArray4;
     uint32_t id4 = 12;
 
+    char dataArray5[4] = {'q', 'r', 's', 't'};
+    char* data5 = dataArray5;
+    uint32_t id5 = 13;
+
     // create notes
     Node* node1 = createNode(id1, data1);
     Node* node2 = createNode(id2, data2);
@@ -103,6 +137,9 @@ int main()
     node4->next_ = nullptr;
 
     traverse(head);
+    addNodeToTopOfList(head, id5, data5);
+    traverse(head);
+    deleteList(head);
 
     return 0;
 }
