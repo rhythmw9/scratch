@@ -4,7 +4,7 @@ CFLAGS = -Wall -Wextra -Wpedantic -g
 # find all .c files in current directory
 SRCS = $(wildcard *.c)
 OBJS = $(SRCS:.c=.o)
-TARGET = out
+TARGET = main
 
 all: $(TARGET)
 
