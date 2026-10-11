@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
 
-#define MAX_BYTES 4 // entered value can't exceet 4 bytes (32 bits)
+//#define MAX_BYTES 4 // entered value can't exceet 4 bytes (32 bits)
 #define BASE_10 10
 
 enum Options
@@ -43,7 +44,7 @@ int main()
 
         // TODO: figure out how to detect weather the user has inputted an integer or not
 
-        if (scanfStatus <= 0)
+        if (scanfStatus != 1)
         {
             fprintf(stderr, "scanf() error: either no value assigned, read error, or EOF detected\n");
             continue;
@@ -53,23 +54,47 @@ int main()
         {
             case NEW_VALUE:
 
-                const char stringInput[MAX_BYTES];
-                long longFromString;
-                const char* endPtr;
+                char* stringInput;
+                long longFromString_;
+                //const char* endPtr;
 
                 printf("Enter new value: ");
 
+                // get value from user as a string
                 scanfStatus = scanf("%s", stringInput);
 
-                if (scanfStatus <= 0)
+                if (scanfStatus != 1)
                 {
                     fprintf(stderr, "scanf() error: either no value assigned, read error, or EOF detected\n");
                     continue;
                 }
 
-                longFromString = strtol(stringInput, endPtr, BASE_10);
+                if (stringInput[1] == 'x') // user entered a hex value
+                {
 
-                // TODO: strtol error check, continue with case...
+                }
+                else if (stringInput[1] == 'b') // user entered a binary value
+                {
+
+                }
+                else // value is either in decimal or invalid
+                // Invalid value will be caught in the strtol error check
+                {
+
+                }
+
+                // convert value to long int, then cast to a uint32_t
+                longFromString_ = strtol(stringInput, NULL, BASE_10); // string to long
+
+                if (longFromString_ == 0)
+                {
+                    fprintf(stderr, "strtol() error: Conversion failed\n");
+                    continue;
+                }
+
+                registerValue_ = (uint32_t)longFromString_; // long to uint32_t
+
+                printf("long: %ld\tuint32_t: %d\n", longFromString_, registerValue_);
 
                 break;
             case DISPLAY_VALUE:
