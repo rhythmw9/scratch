@@ -2,11 +2,20 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdbool.h>
+#include <string.h>
+
+// TODO: Make the time dynamic and based on the input rate instead of hard coded
+
+#define MAX_PULSES 100
+#define MAX_SAMPLES 1000000
 
 // Structure to define one pulse. All time values are in microseconds and all frequency values in kHz
 typedef struct
 {
+    int sampleBuffer[MAX_SAMPLES];
+    int numSamples;
     int timeOfArival_us;
+    int timeOfDeparture_us;
     int pulseWidth_us;
     int amplitude;
     int pulseRepetitionInterval_us;
@@ -40,43 +49,72 @@ int main(int argc, char* argv[])
     // === Variable definitions ===
     int threshold = atoi(argv[1]);
     int sampleRate_hz = atoi(argv[2]);
-    int tempInt; // for scanf()
-    int prevSample = 0;
+    int currentSample; // for scanf()
+    int prevSample = -1; // this is assuming samples are only zero or positive
     int samplesPerPulse = 0;
     int numPulses = 0;
     bool PulseDetected = false;
     int time_microsec = 0;
+    Pulse pulseBuffer[MAX_PULSES];
+    int tempMax; // temp value for finding the amplitude (max)
 
     printf("Threshold: %d\tSample rate: %d Hz\n", threshold, sampleRate_hz);
     
     // Process the stream of samples
-    while(scanf("%d", &tempInt) != EOF)
+    while(scanf("%d", &currentSample) != EOF)
     {
-        
         // Is the current sample value greater than or equal to the threshold?
             // if yes, pulse found or pulse continuing
             // if no, end of pulse found or no pulse detected
-        if(tempInt >= threshold)
+        if(currentSample >= threshold)
         {
-            if(samplesPerPulse == 0)
+            if(samplesPerPulse == 0)    // start of pulse
             {
-                printf("Pulse detected\n");
                 PulseDetected = true;
-                Pulse pulse; // create a pulse struct
 
+                // Create a pulse struct
+                Pulse pulse; 
+
+                // Populate with initial fields
+                pulse.sampleBuffer[samplesPerPulse] = currentSample;
+                pulse.numSamples = samplesPerPulse;
+                pulse.timeOfArival_us = time_microsec;
+                pulse.timeOfDeparture_us = 0;
+                pulse.pulseWidth_us = 0;
+                pulse.amplitude = 0;
+                pulse.pulseRepetitionInterval_us = 0;
+                pulse.pulseRepetitionFrequency_kHz = 0;
                 pulse.pulseNumber = numPulses;
 
-                ++numPulses;
+                tempMax = currentSample;
+
+                // Append the pulse to the buffer
+                memcpy(&pulseBuffer[numPulses], &pulse, sizeof(Pulse));
+
+                //++numPulses;
+                ++pulse.numSamples;
+            }
+            else    // middle of pulse
+            {
+                if(currentSample > tempMax)
+                {
+                    tempMax = currentSample;
+                }
             }
 
-            ++samplesPerPulse;
+            //++samplesPerPulse;
         }
         else
         {
             if(prevSample >= threshold)
             {
-                printf("End of pulse\n");
-                samplesPerPulse = 0; // reset the number of samples for the next pulse
+                //printf("End of pulse\n");
+                //samplesPerPulse = 0; // reset the number of samples for the next pulse
+                pulseBuffer[numPulses].timeOfDeparture_us = time_microsec;
+                pulseBuffer[numPulses].pulseWidth_us = pulseBuffer[numPulses].timeOfDeparture_us - pulseBuffer[numPulses].timeOfArival_us;
+                pulseBuffer[numPulses].amplitude = tempMax;
+                // calculate PRI here
+                // calculate PRF here
                 PulseDetected = false;
             }
             else
@@ -87,21 +125,35 @@ int main(int argc, char* argv[])
         }
 
         // Track the previous sample as well as the current one
-        prevSample = tempInt;
+        prevSample = currentSample;
 
         ++time_microsec;
     }
 
     // === Output prints ===
-    if(PulseDetected == false)
+    if(numPulses == 0)
     {
         printf("No pulses detected\n");
     }
     else
     {
-        printf("Number of pulses: %d\n", numPulses);
+        //printf("Number of pulses: %d\n", numPulses);
+
+        // Display data
+        printf("#\tTOA(us)\tPW(us)\tAmp\tPRI(us)\tPRF(kHz)\tPulse No.\n");
+        for(int i = 0; i < numPulses; ++i)
+        {
+            printf("%d\t%d\t%d\t%d\t%d\t%d\t%d\n", pulseBuffer[i].pulseNumber,
+                                                    pulseBuffer[i].timeOfArival_us,
+                                                    pulseBuffer[i].pulseWidth_us,
+                                                    pulseBuffer[i].amplitude,
+                                                    pulseBuffer[i].pulseRepetitionInterval_us,
+                                                    pulseBuffer[i].pulseRepetitionFrequency_kHz,
+                                                    pulseBuffer[i].pulseNumber);
+        }
     }
-    printf("Total process time: %d micro-seconds\n", time_microsec);
+
+    //printf("Total process time: %d micro-seconds\n", time_microsec);
     
     return EXIT_SUCCESS;
 }
