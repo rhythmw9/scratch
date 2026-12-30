@@ -18,7 +18,7 @@ typedef struct Node
 /* Function declarations */
 void printNode(Node* node);
 void printList(Node* head);
-Node* addNodeToStart(Node* head, char* name, int age, float weight);
+Node* addNodeToStart(Node** head, char* name, int age, float weight);
 
 
 
@@ -65,8 +65,11 @@ int main(void)
 
     printList(head);
 
-    Node* n4 = addNodeToStart(head, "Finn", 0, 10.0);
+    // add a new node
+    Node* n4 = addNodeToStart(&head, "Finn", 0, 10.0);
 
+    // print out the new list
+    printf("After adding a new node to the begining:\n\n");
     printList(head);
 
     // deallocate
@@ -97,19 +100,18 @@ void printList(Node* head)
     }
 }
 
-Node* addNodeToStart(Node* head, char* name, int age, float weight)
+Node* addNodeToStart(Node** head, char* name, int age, float weight)
 {
-    // this function needs to allocate memory for a node, populate its data, then add it to the start of the list
-    // by updating the head pointer
-
+    // allocatate memory for one node
     Node* node = (Node*)malloc(sizeof(Node));
 
+    // populate data
     strcpy(node->name, name);
     node->age = age;
     node->weight = weight;
-    node->p_next = head;
+    node->p_next = *head; // since we are inserting at the head of the list, make the new node's next ptr point to where the previous head is
 
-    head = node;
+    *head = node;
 
     return node;
 }
